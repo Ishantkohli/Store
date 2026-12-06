@@ -1,4 +1,13 @@
+import {
+    auth,
+    isFirebaseConfigured,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    updateProfile
+} from "../firebase-config.js";
+
 let usernameRef = document.getElementById("username");
+let usernameLabel = document.querySelector('label[for="username"]');
 let emailRef = document.getElementById("email");
 let passwordRef = document.getElementById("password");
 let confirmPasswordRef = document.getElementById("confirm-password");
@@ -69,64 +78,119 @@ document.addEventListener("click", (e) => {
     }
 });
 
+/**
+ * Syncs form labels, input types, and required attributes for Login vs Register mode.
+ */
+function setFormMode(isSignup) {
+    if (isSignup) {
+        container.classList.add("signup-mode");
+        formTitle.innerText = "Register";
+        submitBtn.innerText = "Sign Up";
+        if (usernameLabel) usernameLabel.innerText = "Enter your username";
+        usernameRef.type = "text";
+        usernameRef.placeholder = "Username";
+        emailRef.setAttribute("required", "");
+        confirmPasswordRef.setAttribute("required", "");
+        toggleText.innerHTML = 'Already have an account? <a href="#" id="toggle-link">Login</a>';
+    } else {
+        container.classList.remove("signup-mode");
+        formTitle.innerText = "Login";
+        submitBtn.innerText = "Login";
+        if (usernameLabel) usernameLabel.innerText = "Enter your email";
+        usernameRef.type = "email";
+        usernameRef.placeholder = "Email";
+        emailRef.removeAttribute("required");
+        confirmPasswordRef.removeAttribute("required");
+        toggleText.innerHTML = 'Don\'t have an account? <a href="#" id="toggle-link">Sign Up</a>';
+    }
+}
+
+/**
+ * Maps Firebase Auth error codes to user-friendly messages.
+ */
+function getAuthErrorMessage(error) {
+    switch (error?.code) {
+        case "auth/email-already-in-use":
+            return "An account with this email already exists. Please login instead.";
+        case "auth/invalid-email":
+            return "Please enter a valid email address.";
+        case "auth/weak-password":
+            return "Password should be at least 6 characters.";
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+            return "Invalid email or password. Please try again.";
+        case "auth/too-many-requests":
+            return "Too many attempts. Please wait a moment and try again.";
+        default:
+            return error?.message || "Authentication failed. Please try again.";
+    }
+}
+
 // Handle Login / Sign Up Toggle
 document.addEventListener("click", (e) => {
     if (e.target && e.target.id === "toggle-link") {
         e.preventDefault();
-        container.classList.toggle("signup-mode");
-        let isSignup = container.classList.contains("signup-mode");
-
-        if (isSignup) {
-            formTitle.innerText = "Register";
-            submitBtn.innerText = "Sign Up";
-            emailRef.setAttribute("required", "");
-            confirmPasswordRef.setAttribute("required", "");
-            toggleText.innerHTML = 'Already have an account? <a href="#" id="toggle-link">Login</a>';
-        } else {
-            formTitle.innerText = "Login";
-            submitBtn.innerText = "Login";
-            emailRef.removeAttribute("required");
-            confirmPasswordRef.removeAttribute("required");
-            toggleText.innerHTML = 'Don\'t have an account? <a href="#" id="toggle-link">Sign Up</a>';
-        }
+        setFormMode(!container.classList.contains("signup-mode"));
     }
 });
 
-// Handle form submission and mock log in state
+// Handle form submission with Firebase Authentication
 const form = document.querySelector("form");
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    let isSignup = container.classList.contains("signup-mode");
-    let username = usernameRef.value.trim();
-    
-    if (isSignup) {
-        let password = passwordRef.value;
-        let confirmPassword = confirmPasswordRef.value;
-        if (password !== confirmPassword) {
-            alert("Passwords do not match!");
-            return;
-        }
-        alert(`Welcome, ${username}! Your account has been registered successfully.`);
-    } else {
-        alert(`Logged in successfully as ${username}!`);
+
+    if (!isFirebaseConfigured() || !auth) {
+        alert("Firebase is not configured yet. Please add your firebaseConfig in firebase-config.js.");
+        return;
     }
-    
-    // Save state and redirect to store home
-    localStorage.setItem("blush_username", username);
-    window.location.href = "../main.html";
+
+    const isSignup = container.classList.contains("signup-mode");
+    const primaryInput = usernameRef.value.trim();
+    const password = passwordRef.value;
+
+    submitBtn.disabled = true;
+    const originalBtnText = submitBtn.innerText;
+    submitBtn.innerText = "Please wait...";
+
+    try {
+        if (isSignup) {
+            const email = emailRef.value.trim();
+            const confirmPassword = confirmPasswordRef.value;
+            if (password !== confirmPassword) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            if (primaryInput) {
+                await updateProfile(userCredential.user, { displayName: primaryInput });
+            }
+            const displayName = primaryInput || email.split("@")[0];
+            localStorage.setItem("blush_username", displayName);
+            alert(`Welcome, ${displayName}! Your account has been registered successfully.`);
+        } else {
+            const userCredential = await signInWithEmailAndPassword(auth, primaryInput, password);
+            const displayName =
+                userCredential.user.displayName ||
+                (userCredential.user.email ? userCredential.user.email.split("@")[0] : primaryInput);
+            localStorage.setItem("blush_username", displayName);
+            alert(`Logged in successfully as ${displayName}!`);
+        }
+
+        window.location.href = "../index.html";
+    } catch (error) {
+        alert(getAuthErrorMessage(error));
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalBtnText;
+    }
 });
 
 // Check URL mode on page load to set correct form layout
 function checkURLMode() {
     const urlParams = new URLSearchParams(window.location.search);
     const mode = urlParams.get("mode");
-    if (mode === "signup") {
-        container.classList.add("signup-mode");
-        formTitle.innerText = "Register";
-        submitBtn.innerText = "Sign Up";
-        emailRef.setAttribute("required", "");
-        confirmPasswordRef.setAttribute("required", "");
-        toggleText.innerHTML = 'Already have an account? <a href="#" id="toggle-link">Login</a>';
-    }
+    setFormMode(mode === "signup");
 }
 checkURLMode();

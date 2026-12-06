@@ -1,3 +1,10 @@
+import {
+    auth,
+    isFirebaseConfigured,
+    onAuthStateChanged,
+    signOut
+} from "./firebase-config.js";
+
 document.addEventListener("DOMContentLoaded", () => {
     // ----------------------------------------------------
     // STATE & DUMMY DATABASE
@@ -59,21 +66,44 @@ document.addEventListener("DOMContentLoaded", () => {
     // ----------------------------------------------------
     // AUTHENTICATION SYNCHRONIZATION
     // ----------------------------------------------------
-    function checkUserLogin() {
-        const loggedInUser = localStorage.getItem("blush_username");
+    let logoutBound = false;
+
+    function updateAuthUI(loggedInUser) {
         const userRegisterBtn = document.getElementById("user-register-btn");
         if (loggedInUser) {
             profileText.innerText = `Hi, ${loggedInUser}`;
             if (userRegisterBtn) {
                 userRegisterBtn.style.display = "none";
             }
-            // If clicked, we can offer to logout
             userProfileBtn.href = "#";
-            userProfileBtn.addEventListener("click", (e) => {
-                e.preventDefault();
-                if (confirm("Would you like to logout?")) {
-                    localStorage.removeItem("blush_username");
-                    window.location.reload();
+            if (!logoutBound) {
+                logoutBound = true;
+                userProfileBtn.addEventListener("click", async (e) => {
+                    e.preventDefault();
+                    if (confirm("Would you like to logout?")) {
+                        if (isFirebaseConfigured() && auth) {
+                            await signOut(auth);
+                        }
+                        localStorage.removeItem("blush_username");
+                        window.location.reload();
+                    }
+                });
+            }
+        }
+    }
+
+    function checkUserLogin() {
+        const loggedInUser = localStorage.getItem("blush_username");
+        updateAuthUI(loggedInUser);
+
+        if (isFirebaseConfigured() && auth) {
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    const displayName =
+                        user.displayName ||
+                        (user.email ? user.email.split("@")[0] : "User");
+                    localStorage.setItem("blush_username", displayName);
+                    updateAuthUI(displayName);
                 }
             });
         }
