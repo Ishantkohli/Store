@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account — Blush &amp; Bows</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🎀</span>
+                <span>Blush &amp; Bows</span>
+            </a>
+
+            <div class="nav-actions">
+                <a href="index.html" class="profile-btn">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Back to Store</span>
+                </a>
+                <button type="button" class="profile-btn logout-nav-btn" id="nav-logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="account-page">
+        <div class="account-container">
+            <!-- Profile Header Banner -->
+            <section class="account-header-card">
+                <div class="account-avatar" id="account-avatar">B</div>
+                <div class="account-header-info">
+                    <h1 id="account-display-name">Loading...</h1>
+                    <p id="account-email-label" class="account-subtitle">Please wait...</p>
+                </div>
+            </section>
+
+            <div id="account-global-status" class="account-status" aria-live="polite"></div>
+
+            <!-- Tabs -->
+            <div class="account-tabs" role="tablist">
+                <button type="button" class="account-tab active" data-tab="profile">
+                    <i class="fa-regular fa-user"></i> Profile &amp; Address
+                </button>
+                <button type="button" class="account-tab" data-tab="orders">
+                    <i class="fa-solid fa-bag-shopping"></i> Order History
+                </button>
+                <button type="button" class="account-tab" data-tab="security">
+                    <i class="fa-solid fa-shield-halved"></i> Email &amp; Password
+                </button>
+            </div>
+
+            <!-- TAB 1: PROFILE & ADDRESS -->
+            <section class="account-panel active" id="panel-profile">
+                <div class="account-card">
+                    <h2>Personal Details &amp; Shipping Address</h2>
+                    <p class="account-card-desc">Your details are automatically included when you place an order.</p>
+
+                    <form id="profile-form" class="account-form">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="prof-name">Username / Full Name</label>
+                                <input type="text" id="prof-name" placeholder="Your name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="prof-phone">Phone Number</label>
+                                <input type="tel" id="prof-phone" placeholder="+91 98765 43210">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="prof-email-readonly">Account Email</label>
+                            <input type="email" id="prof-email-readonly" disabled>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="prof-address">Street Address / House No.</label>
+                            <textarea id="prof-address" rows="2" placeholder="Flat / House No., Street, Landmark"></textarea>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label for="prof-city">City</label>
+                                <input type="text" id="prof-city" placeholder="City">
+                            </div>
+                            <div class="form-group">
+                                <label for="prof-state">State</label>
+                                <input type="text" id="prof-state" placeholder="State">
+                            </div>
+                            <div class="form-group">
+                                <label for="prof-pincode">Pincode</label>
+                                <input type="text" id="prof-pincode" placeholder="e.g. 110001">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="save-profile-btn">
+                            <i class="fa-solid fa-check"></i> Save Profile
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB 2: ORDER HISTORY -->
+            <section class="account-panel" id="panel-orders">
+                <div class="account-card">
+                    <h2>Order History</h2>
+                    <p class="account-card-desc">Track your past hampers and custom gift orders.</p>
+                    <div id="orders-list" class="orders-list">
+                        <!-- Rendered by account.js -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: SECURITY & DANGER ZONE -->
+            <section class="account-panel" id="panel-security">
+                <div class="account-grid-2">
+                    <!-- Change Email -->
+                    <div class="account-card">
+                        <h2>Change Email</h2>
+                        <p class="account-card-desc">We'll send a verification link to your new email address.</p>
+                        <form id="change-email-form" class="account-form">
+                            <div class="form-group">
+                                <label for="new-email">New Email Address</label>
+                                <input type="email" id="new-email" placeholder="new@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email-current-password">Current Password</label>
+                                <input type="password" id="email-current-password" placeholder="Enter current password" required>
+                            </div>
+                            <button type="submit" class="btn-primary" id="change-email-btn">Update Email</button>
+                        </form>
+                    </div>
+
+                    <!-- Change Password -->
+                    <div class="account-card">
+                        <h2>Change Password</h2>
+                        <p class="account-card-desc">Use a strong password with at least 6 characters.</p>
+                        <form id="change-password-form" class="account-form">
+                            <div class="form-group">
+                                <label for="current-password">Current Password</label>
+                                <input type="password" id="current-password" placeholder="Current password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="new-password">New Password</label>
+                                <input type="password" id="new-password" placeholder="New password (min 6 chars)" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-new-password">Confirm New Password</label>
+                                <input type="password" id="confirm-new-password" placeholder="Confirm new password" required>
+                            </div>
+                            <button type="submit" class="btn-primary" id="change-password-btn">Update Password</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Logout & Delete Account -->
+                <div class="account-card danger-card">
+                    <h2>Session &amp; Account Deletion</h2>
+                    <p class="account-card-desc">Log out of your account or permanently delete your account and saved data.</p>
+                    <div class="danger-actions">
+                        <button type="button" class="btn-outline" id="panel-logout-btn">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                        <button type="button" class="btn-danger" id="open-delete-btn">
+                            <i class="fa-regular fa-trash-can"></i> Delete My Account
+                        </button>
+                    </div>
+
+                    <form id="delete-account-form" class="delete-confirm-box hidden">
+                        <p class="delete-warning">This permanently deletes your Blush &amp; Bows account. Enter your current password to confirm:</p>
+                        <div class="delete-row">
+                            <input type="password" id="delete-password" placeholder="Current password" required>
+                            <button type="submit" class="btn-danger" id="confirm-delete-btn">Confirm Delete</button>
+                            <button type="button" class="btn-outline" id="cancel-delete-btn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script type="module" src="account.js"></script>
+</body>
+
+</html>

@@ -1339,7 +1339,7 @@ footer {
         font-size: 2.5rem;
     }
 
-    .products-grid {
+    .product-grid {
         grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
         gap: 1.5rem;
     }
@@ -1419,7 +1419,7 @@ footer {
         height: min(280px, 80vw);
     }
 
-    .products-grid {
+    .product-grid {
         grid-template-columns: 1fr;
     }
 
@@ -1449,5 +1449,571 @@ footer {
 
     .footer {
         padding: 3.5rem 1.25rem 1.5rem;
+    }
+}
+
+/* ====================================================
+   CATALOG CONTROLS, WISHLIST & CUSTOMIZATION MODAL
+   ==================================================== */
+.hidden {
+    display: none !important;
+}
+
+.catalog-controls {
+    max-width: 1200px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.catalog-search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-lg);
+    padding: 0.6rem 1.1rem;
+    flex: 1 1 260px;
+    max-width: 380px;
+    box-shadow: 0 2px 10px rgba(74, 30, 77, 0.04);
+}
+
+.catalog-search-box i {
+    color: var(--text-muted);
+}
+
+.catalog-search-box input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: var(--text);
+    background: transparent;
+}
+
+.catalog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.filter-pill {
+    padding: 0.45rem 1rem;
+    border-radius: var(--border-radius-lg);
+    border: 1px solid var(--border);
+    background-color: var(--white);
+    color: var(--dark);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.filter-pill:hover,
+.filter-pill.active {
+    background-color: var(--primary);
+    color: var(--white);
+    border-color: var(--primary);
+}
+
+.wishlist-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: var(--transition);
+}
+
+.wishlist-btn.active,
+.wishlist-btn:hover {
+    color: #e6396b;
+    transform: scale(1.08);
+}
+
+.product-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.customize-item-btn {
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--border-radius-lg);
+    border: 1px solid var(--primary);
+    background-color: var(--primary-light);
+    color: var(--dark);
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: var(--transition);
+}
+
+.customize-item-btn:hover {
+    background-color: var(--primary);
+    color: var(--white);
+}
+
+.no-products-msg {
+    text-align: center;
+    color: var(--text-muted);
+    margin-top: 2rem;
+    font-weight: 500;
+}
+
+.workshop-custom-note {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.workshop-custom-note input {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-sm);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.workshop-custom-note input:focus {
+    border-color: var(--primary);
+}
+
+.cart-item-custom {
+    font-size: 0.78rem;
+    color: var(--primary-dark);
+    font-weight: 600;
+    margin-top: 0.25rem;
+}
+
+/* Customization Modal */
+.custom-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(45, 27, 46, 0.45);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 250;
+}
+
+.custom-modal-overlay.open {
+    display: flex;
+}
+
+.custom-modal {
+    background-color: var(--white);
+    border-radius: var(--border-radius-md);
+    width: 100%;
+    max-width: 440px;
+    padding: 1.75rem;
+    box-shadow: 0 20px 50px rgba(74, 30, 77, 0.2);
+}
+
+.custom-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.custom-modal-product-name {
+    font-weight: 600;
+    color: var(--primary-dark);
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+}
+
+.custom-modal-form .form-group {
+    margin-bottom: 1rem;
+}
+
+/* ====================================================
+   ACCOUNT / PROFILE PAGE (account.html)
+   ==================================================== */
+.account-page {
+    padding: 7.5rem 1.5rem 4rem;
+    min-height: 100vh;
+}
+
+.account-container {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.account-header-card {
+    background: linear-gradient(135deg, var(--primary-light), var(--white));
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-md);
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+}
+
+.account-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: var(--primary);
+    color: var(--white);
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.account-header-info h1 {
+    font-size: 1.75rem;
+    color: var(--dark);
+    margin-bottom: 0.2rem;
+}
+
+.account-subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    word-break: break-word;
+}
+
+.logout-nav-btn {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+}
+
+.account-status {
+    display: none;
+    padding: 0.85rem 1.15rem;
+    border-radius: var(--border-radius-sm);
+    font-weight: 600;
+    font-size: 0.92rem;
+    margin-bottom: 1.25rem;
+}
+
+.account-status.success {
+    display: block;
+    background-color: #e6f9ed;
+    color: #137333;
+    border: 1px solid #b7ebc9;
+}
+
+.account-status.error {
+    display: block;
+    background-color: #ffe5ec;
+    color: #b0003a;
+    border: 1px solid #ffb8cc;
+}
+
+.account-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+}
+
+.account-tab {
+    padding: 0.65rem 1.2rem;
+    border-radius: var(--border-radius-lg);
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    color: var(--dark);
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: var(--transition);
+}
+
+.account-tab.active,
+.account-tab:hover {
+    background-color: var(--primary);
+    color: var(--white);
+    border-color: var(--primary);
+}
+
+.account-panel {
+    display: none;
+}
+
+.account-panel.active {
+    display: block;
+}
+
+.account-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-md);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+}
+
+.account-card h2 {
+    font-size: 1.35rem;
+    margin-bottom: 0.35rem;
+}
+
+.account-card-desc {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.account-form .form-group,
+.custom-modal-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1.1rem;
+}
+
+.account-form label,
+.custom-modal-form label {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--dark);
+}
+
+.account-form input,
+.account-form textarea,
+.custom-modal-form input,
+.custom-modal-form select,
+.custom-modal-form textarea {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-sm);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: var(--text);
+    background-color: var(--white);
+    outline: none;
+}
+
+.account-form input:disabled {
+    background-color: #f8f4f6;
+    color: var(--text-muted);
+}
+
+.account-form input:focus,
+.account-form textarea:focus,
+.custom-modal-form input:focus,
+.custom-modal-form select:focus,
+.custom-modal-form textarea:focus {
+    border-color: var(--primary);
+}
+
+.form-row-2,
+.account-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+}
+
+.form-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.orders-empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted);
+}
+
+.orders-empty i {
+    font-size: 2.5rem;
+    color: var(--primary);
+    margin-bottom: 0.75rem;
+}
+
+.orders-empty p {
+    margin-bottom: 1.25rem;
+}
+
+.order-history-card {
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius-sm);
+    padding: 1.25rem;
+    background-color: var(--light);
+}
+
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+}
+
+.order-id {
+    font-weight: 700;
+    color: var(--dark);
+    margin-right: 0.65rem;
+}
+
+.order-date {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.order-status-badge {
+    background-color: #e6f9ed;
+    color: #137333;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--border-radius-lg);
+}
+
+.order-items-list {
+    list-style: none;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 0;
+    margin-bottom: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.order-item-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.92rem;
+}
+
+.order-item-note {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.order-gift-note,
+.order-shipping-line {
+    font-size: 0.85rem;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+}
+
+.order-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.danger-card {
+    border-color: #ffccd9;
+}
+
+.danger-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.btn-danger {
+    background-color: #d92d5c;
+    color: var(--white);
+    padding: 0.75rem 1.4rem;
+    border-radius: var(--border-radius-lg);
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: var(--transition);
+}
+
+.btn-danger:hover {
+    background-color: #b81d48;
+}
+
+.delete-confirm-box {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border-radius: var(--border-radius-sm);
+    background-color: #fff2f5;
+    border: 1px solid #ffccd9;
+}
+
+.delete-warning {
+    font-size: 0.88rem;
+    color: #9e1c3f;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.delete-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: center;
+}
+
+.delete-row input {
+    flex: 1 1 200px;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #ffb8cc;
+    border-radius: var(--border-radius-sm);
+}
+
+@media screen and (max-width: 768px) {
+    .form-row-2,
+    .form-row-3,
+    .account-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .account-page {
+        padding: 6rem 1rem 3rem;
+    }
+
+    .account-header-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem;
+    }
+
+    .account-card {
+        padding: 1.35rem;
+    }
+
+    .catalog-search-box {
+        max-width: 100%;
     }
 }

@@ -19,6 +19,28 @@ let container = document.querySelector(".container");
 let formTitle = document.getElementById("form-title");
 let submitBtn = document.getElementById("submit-btn");
 let toggleText = document.getElementById("toggle-text");
+let authMessage = document.getElementById("auth-message");
+
+function showAuthMessage(text, type = "error") {
+    if (authMessage) {
+        authMessage.textContent = text;
+        authMessage.className = `auth-message ${type}`;
+    } else {
+        alert(text);
+    }
+}
+
+function clearAuthMessage() {
+    if (authMessage) {
+        authMessage.textContent = "";
+        authMessage.className = "auth-message";
+    }
+}
+
+function redirectToStore() {
+    const target = window.location.protocol === "file:" ? "../index.html" : "/";
+    window.location.replace(target);
+}
 
 let normalEyeStyle = () => {
     eyeL.style.cssText = "left: 0.6em; top: 0.6em;";
@@ -82,6 +104,7 @@ document.addEventListener("click", (e) => {
  * Syncs form labels, input types, and required attributes for Login vs Register mode.
  */
 function setFormMode(isSignup) {
+    clearAuthMessage();
     if (isSignup) {
         container.classList.add("signup-mode");
         formTitle.innerText = "Register";
@@ -141,10 +164,11 @@ form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     if (!isFirebaseConfigured() || !auth) {
-        alert("Firebase is not configured yet. Please add your firebaseConfig in firebase-config.js.");
+        showAuthMessage("Firebase is not configured yet. Please check firebase-config.js.");
         return;
     }
 
+    clearAuthMessage();
     const isSignup = container.classList.contains("signup-mode");
     const primaryInput = usernameRef.value.trim();
     const password = passwordRef.value;
@@ -158,7 +182,7 @@ form.addEventListener("submit", async (e) => {
             const email = emailRef.value.trim();
             const confirmPassword = confirmPasswordRef.value;
             if (password !== confirmPassword) {
-                alert("Passwords do not match!");
+                showAuthMessage("Passwords do not match!");
                 return;
             }
 
@@ -168,19 +192,19 @@ form.addEventListener("submit", async (e) => {
             }
             const displayName = primaryInput || email.split("@")[0];
             localStorage.setItem("blush_username", displayName);
-            alert(`Welcome, ${displayName}! Your account has been registered successfully.`);
+            showAuthMessage(`Welcome, ${displayName}! Redirecting to store...`, "success");
         } else {
             const userCredential = await signInWithEmailAndPassword(auth, primaryInput, password);
             const displayName =
                 userCredential.user.displayName ||
                 (userCredential.user.email ? userCredential.user.email.split("@")[0] : primaryInput);
             localStorage.setItem("blush_username", displayName);
-            alert(`Logged in successfully as ${displayName}!`);
+            showAuthMessage(`Welcome back, ${displayName}! Redirecting...`, "success");
         }
 
-        window.location.href = "../index.html";
+        setTimeout(redirectToStore, 600);
     } catch (error) {
-        alert(getAuthErrorMessage(error));
+        showAuthMessage(getAuthErrorMessage(error));
     } finally {
         submitBtn.disabled = false;
         submitBtn.innerText = originalBtnText;

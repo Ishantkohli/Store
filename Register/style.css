@@ -347,6 +347,28 @@ form h2 {
     text-decoration: underline;
 }
 
+.auth-message {
+    display: none;
+    font-size: 0.8em;
+    padding: 0.45em 0.65em;
+    border-radius: 4px;
+    margin-top: 0.4em;
+    text-align: center;
+    font-weight: 600;
+}
+
+.auth-message.error {
+    display: block;
+    background-color: #ffe5ec;
+    color: #b0003a;
+}
+
+.auth-message.success {
+    display: block;
+    background-color: #e6f9ed;
+    color: #137333;
+}
+
 @media screen and (max-width: 500px) {
     .container {
         font-size: clamp(9px, 2.8vw, 14px);

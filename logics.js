@@ -66,28 +66,23 @@ document.addEventListener("DOMContentLoaded", () => {
     // ----------------------------------------------------
     // AUTHENTICATION SYNCHRONIZATION
     // ----------------------------------------------------
-    let logoutBound = false;
+    let currentFirebaseUser = null;
 
     function updateAuthUI(loggedInUser) {
         const userRegisterBtn = document.getElementById("user-register-btn");
+        const mobileNavLogin = document.getElementById("mobile-nav-login");
+        const mobileNavSignup = document.getElementById("mobile-nav-signup");
+
         if (loggedInUser) {
             profileText.innerText = `Hi, ${loggedInUser}`;
-            if (userRegisterBtn) {
-                userRegisterBtn.style.display = "none";
+            if (userRegisterBtn) userRegisterBtn.style.display = "none";
+            userProfileBtn.href = "account.html";
+            if (mobileNavLogin) {
+                mobileNavLogin.href = "account.html";
+                mobileNavLogin.innerHTML = `<i class="fa-regular fa-user"></i> My Account (${loggedInUser})`;
             }
-            userProfileBtn.href = "#";
-            if (!logoutBound) {
-                logoutBound = true;
-                userProfileBtn.addEventListener("click", async (e) => {
-                    e.preventDefault();
-                    if (confirm("Would you like to logout?")) {
-                        if (isFirebaseConfigured() && auth) {
-                            await signOut(auth);
-                        }
-                        localStorage.removeItem("blush_username");
-                        window.location.reload();
-                    }
-                });
+            if (mobileNavSignup && mobileNavSignup.parentElement) {
+                mobileNavSignup.parentElement.style.display = "none";
             }
         }
     }
@@ -98,6 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (isFirebaseConfigured() && auth) {
             onAuthStateChanged(auth, (user) => {
+                currentFirebaseUser = user;
                 if (user) {
                     const displayName =
                         user.displayName ||
@@ -111,6 +107,69 @@ document.addEventListener("DOMContentLoaded", () => {
     checkUserLogin();
 
     // ----------------------------------------------------
+    // WISHLIST, SEARCH & CATEGORY FILTERS
+    // ----------------------------------------------------
+    let wishlist = JSON.parse(localStorage.getItem("blush_wishlist")) || [];
+    const searchInput = document.getElementById("product-search-input");
+    const filterPills = document.querySelectorAll(".filter-pill");
+    const noProductsMsg = document.getElementById("no-products-msg");
+    let activeCategory = "all";
+
+    function syncWishlistUI() {
+        document.querySelectorAll(".product-card").forEach((card) => {
+            const btn = card.querySelector(".wishlist-btn");
+            if (!btn) return;
+            const icon = btn.querySelector("i");
+            const isSaved = wishlist.includes(card.dataset.id);
+            btn.classList.toggle("active", isSaved);
+            if (icon) {
+                icon.classList.toggle("fa-solid", isSaved);
+                icon.classList.toggle("fa-regular", !isSaved);
+            }
+        });
+    }
+
+    function filterProducts() {
+        const query = (searchInput?.value || "").trim().toLowerCase();
+        let visibleCount = 0;
+
+        document.querySelectorAll(".product-card").forEach((card) => {
+            const title = (card.querySelector("h3")?.innerText || "").toLowerCase();
+            const desc = (card.querySelector(".product-desc")?.innerText || "").toLowerCase();
+            const cat = card.dataset.category || "";
+            const isSaved = wishlist.includes(card.dataset.id);
+
+            const matchesCategory =
+                activeCategory === "all" ||
+                (activeCategory === "wishlist" ? isSaved : cat === activeCategory);
+            const matchesSearch = !query || title.includes(query) || desc.includes(query);
+
+            const show = matchesCategory && matchesSearch;
+            card.style.display = show ? "" : "none";
+            if (show) visibleCount++;
+        });
+
+        if (noProductsMsg) {
+            noProductsMsg.classList.toggle("hidden", visibleCount > 0);
+        }
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener("input", filterProducts);
+    }
+
+    filterPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+            filterPills.forEach((p) => p.classList.remove("active"));
+            pill.classList.add("active");
+            activeCategory = pill.dataset.category || "all";
+            filterProducts();
+        });
+    });
+
+    syncWishlistUI();
+
+    // ----------------------------------------------------
     // CART ENGINE
     // ----------------------------------------------------
     function saveCart() {
@@ -119,28 +178,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function addToCart(item) {
-        // Check if item already in cart
-        const existingItemIndex = cart.findIndex(c => c.id === item.id);
+        const note = item.customNote || "";
+        const existingItemIndex = cart.findIndex(
+            (c) => c.id === item.id && (c.customNote || "") === note
+        );
         if (existingItemIndex > -1) {
             cart[existingItemIndex].quantity += 1;
         } else {
-            cart.push({ ...item, quantity: 1 });
+            cart.push({
+                ...item,
+                cartKey: `${item.id}::${note}::${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                quantity: 1
+            });
         }
         saveCart();
         openCartDrawer();
     }
 
-    function removeCartItem(itemId) {
-        cart = cart.filter(c => c.id !== itemId);
+    function getCartKey(item) {
+        return item.cartKey || item.id;
+    }
+
+    function removeCartItem(cartKey) {
+        cart = cart.filter((c) => getCartKey(c) !== cartKey);
         saveCart();
     }
 
-    function updateQuantity(itemId, change) {
-        const item = cart.find(c => c.id === itemId);
+    function updateQuantity(cartKey, change) {
+        const item = cart.find((c) => getCartKey(c) === cartKey);
         if (item) {
             item.quantity += change;
             if (item.quantity <= 0) {
-                removeCartItem(itemId);
+                removeCartItem(cartKey);
             } else {
                 saveCart();
             }
@@ -164,9 +233,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 totalQty += item.quantity;
                 totalPrice += item.price * item.quantity;
 
+                const key = getCartKey(item);
                 const itemHTML = document.createElement("div");
                 itemHTML.classList.add("cart-item");
-                itemHTML.setAttribute("data-id", item.id);
+                itemHTML.setAttribute("data-id", key);
                 itemHTML.innerHTML = `
                     <div class="cart-item-img">
                         <img src="${item.image || 'assets/hero_showcase.png'}" alt="${item.name}">
@@ -175,6 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <div>
                             <span class="cart-item-name">${item.name}</span>
                             <p class="cart-item-desc">${item.desc}</p>
+                            ${item.customNote ? `<p class="cart-item-custom">✨ ${item.customNote}</p>` : ""}
                         </div>
                         <div class="cart-item-controls">
                             <div class="qty-selector">
@@ -189,9 +260,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 `;
 
                 // Add button listeners inside cart drawer
-                itemHTML.querySelector(".plus-btn").addEventListener("click", () => updateQuantity(item.id, 1));
-                itemHTML.querySelector(".minus-btn").addEventListener("click", () => updateQuantity(item.id, -1));
-                itemHTML.querySelector(".remove-cart-item").addEventListener("click", () => removeCartItem(item.id));
+                itemHTML.querySelector(".plus-btn").addEventListener("click", () => updateQuantity(key, 1));
+                itemHTML.querySelector(".minus-btn").addEventListener("click", () => updateQuantity(key, -1));
+                itemHTML.querySelector(".remove-cart-item").addEventListener("click", () => removeCartItem(key));
 
                 cartItemsContainer.appendChild(itemHTML);
             });
@@ -203,27 +274,96 @@ document.addEventListener("DOMContentLoaded", () => {
         cartGrandtotal.innerText = `₹${totalPrice.toLocaleString()}`;
     }
 
-    // Connect pre-made product catalog buttons
+    // Product Customization Modal
+    const customModalOverlay = document.getElementById("custom-modal-overlay");
+    const closeCustomModalBtn = document.getElementById("close-custom-modal-btn");
+    const customModalForm = document.getElementById("custom-modal-form");
+    const customModalProductName = document.getElementById("custom-modal-product-name");
+    const customItemNameInput = document.getElementById("custom-item-name");
+    const customItemThemeSelect = document.getElementById("custom-item-theme");
+    const customItemNotesInput = document.getElementById("custom-item-notes");
+    let pendingCustomProduct = null;
+
+    function extractCardProduct(card) {
+        return {
+            id: card.dataset.id,
+            name: card.querySelector("h3").innerText,
+            price: parseInt(card.querySelector(".product-price").innerText.replace(/[₹,]/g, "")),
+            desc: card.querySelector(".product-desc").innerText,
+            image: card.querySelector(".product-img-wrapper img").src,
+            type: "premade"
+        };
+    }
+
+    function openCustomModal(product) {
+        pendingCustomProduct = product;
+        customModalProductName.innerText = `${product.name} — ₹${product.price.toLocaleString()}`;
+        customModalForm.reset();
+        customModalOverlay.classList.add("open");
+    }
+
+    function closeCustomModal() {
+        customModalOverlay.classList.remove("open");
+        pendingCustomProduct = null;
+    }
+
+    if (closeCustomModalBtn) closeCustomModalBtn.addEventListener("click", closeCustomModal);
+    if (customModalOverlay) {
+        customModalOverlay.addEventListener("click", (e) => {
+            if (e.target === customModalOverlay) closeCustomModal();
+        });
+    }
+    if (customModalForm) {
+        customModalForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!pendingCustomProduct) return;
+
+            const parts = [];
+            const nameText = customItemNameInput.value.trim();
+            const theme = customItemThemeSelect.value;
+            const extra = customItemNotesInput.value.trim();
+
+            if (nameText) parts.push(`Name/Text: "${nameText}"`);
+            if (theme) parts.push(`Theme: ${theme}`);
+            if (extra) parts.push(`Note: ${extra}`);
+
+            addToCart({
+                ...pendingCustomProduct,
+                customNote: parts.join(" | ")
+            });
+            closeCustomModal();
+        });
+    }
+
+    // Connect pre-made product catalog buttons (Add, Customize, Wishlist)
     if (productGrid) {
         productGrid.addEventListener("click", (e) => {
+            const wishBtn = e.target.closest(".wishlist-btn");
+            if (wishBtn) {
+                const card = wishBtn.closest(".product-card");
+                const id = card.dataset.id;
+                if (wishlist.includes(id)) {
+                    wishlist = wishlist.filter((w) => w !== id);
+                } else {
+                    wishlist.push(id);
+                }
+                localStorage.setItem("blush_wishlist", JSON.stringify(wishlist));
+                syncWishlistUI();
+                if (activeCategory === "wishlist") filterProducts();
+                return;
+            }
+
+            const customizeBtn = e.target.closest(".customize-item-btn");
+            if (customizeBtn) {
+                const card = customizeBtn.closest(".product-card");
+                openCustomModal(extractCardProduct(card));
+                return;
+            }
+
             const addBtn = e.target.closest(".add-to-cart-btn");
             if (addBtn) {
                 const card = addBtn.closest(".product-card");
-                const id = card.dataset.id;
-                const name = card.querySelector("h3").innerText;
-                const priceText = card.querySelector(".product-price").innerText;
-                const price = parseInt(priceText.replace(/[₹,]/g, ''));
-                const desc = card.querySelector(".product-desc").innerText;
-                const image = card.querySelector(".product-img-wrapper img").src;
-
-                addToCart({
-                    id,
-                    name,
-                    price,
-                    desc,
-                    image,
-                    type: "premade"
-                });
+                addToCart(extractCardProduct(card));
             }
         });
     }
@@ -342,6 +482,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Add Custom Hamper to Bag
+    const hamperCustomTagInput = document.getElementById("hamper-custom-tag");
+
     addCustomHamperBtn.addEventListener("click", () => {
         let total = customHamper.box.price;
         customHamper.addons.forEach(addon => {
@@ -350,17 +492,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const addonNames = customHamper.addons.map(a => a.emoji + " " + a.name).join(", ");
         const descString = `Filler: ${customHamper.filler.name}. Add-ons: ` + (addonNames || "None");
+        const customTag = hamperCustomTagInput ? hamperCustomTagInput.value.trim() : "";
 
         const hamperProduct = {
             id: `custom-hamper-${Date.now()}`,
             name: `Custom Gifting Hamper (${customHamper.box.name})`,
             price: total,
             desc: descString,
+            customNote: customTag ? `Box Tag: "${customTag}"` : "",
             image: "assets/hero_showcase.png",
             type: "custom"
         };
 
         addToCart(hamperProduct);
+        if (hamperCustomTagInput) hamperCustomTagInput.value = "";
 
         // Reset Customizer
         resetCustomizer();
@@ -447,7 +592,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ----------------------------------------------------
-    // WHATSAPP API CHECKOUT REDIRECTION
+    // WHATSAPP API CHECKOUT REDIRECTION & ORDER HISTORY
     // ----------------------------------------------------
     cartCheckoutBtn.addEventListener("click", () => {
         if (cart.length === 0) {
@@ -456,19 +601,38 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // WhatsApp number placeholder (representing Blush & Bows owner)
-        // Format: Country Code + Phone (e.g. 919999999999 for India)
-        const businessPhone = "919999999999"; 
+        const businessPhone = "919999999999";
+        const orderId = `BB${Date.now().toString().slice(-6)}`;
 
         let message = `🎀 *NEW ORDER REQUEST - BLUSH & BOWS* 🎀\n`;
+        message += `*Order ID:* #${orderId}\n`;
         message += `----------------------------------------\n`;
-        
-        // Add User Account verification if available
+
         const loggedInUser = localStorage.getItem("blush_username");
-        if (loggedInUser) {
-            message += `*Customer Name:* ${loggedInUser}\n`;
+        const savedProfile = currentFirebaseUser
+            ? JSON.parse(localStorage.getItem(`blush_profile_${currentFirebaseUser.uid}`) || "{}")
+            : {};
+
+        const customerName = savedProfile.name || loggedInUser;
+        if (customerName) {
+            message += `*Customer Name:* ${customerName}\n`;
         }
-        
-        message += `Hello Blush & Bows! I would like to place an order for the following items:\n\n`;
+        if (savedProfile.phone) {
+            message += `*Phone:* ${savedProfile.phone}\n`;
+        }
+
+        const shippingParts = [
+            savedProfile.address,
+            savedProfile.city,
+            savedProfile.state,
+            savedProfile.pincode
+        ].filter(Boolean);
+        const shippingSummary = shippingParts.join(", ");
+        if (shippingSummary) {
+            message += `*Shipping Address:* ${shippingSummary}\n`;
+        }
+
+        message += `\nHello Blush & Bows! I would like to place an order for the following items:\n\n`;
 
         let subtotal = 0;
         cart.forEach((item, index) => {
@@ -480,12 +644,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (item.type === "custom") {
                 message += `   - Detail: ${item.desc}\n`;
             }
+            if (item.customNote) {
+                message += `   - Customization: ${item.customNote}\n`;
+            }
             message += `\n`;
         });
 
         message += `----------------------------------------\n`;
-        
-        // Add Custom Gift Note
+
         const note = cartGiftNote.value.trim();
         if (note) {
             message += `💌 *GIFT NOTE:* "${note}"\n\n`;
@@ -495,11 +661,31 @@ document.addEventListener("DOMContentLoaded", () => {
         message += `----------------------------------------\n`;
         message += `Please let me know how to proceed with payment and shipping. Thank you! 💕`;
 
-        // Encode message for URL
+        // Save to user's Order History if logged in
+        if (currentFirebaseUser) {
+            const key = `blush_orders_${currentFirebaseUser.uid}`;
+            const existingOrders = JSON.parse(localStorage.getItem(key) || "[]");
+            existingOrders.unshift({
+                id: orderId,
+                createdAt: new Date().toISOString(),
+                status: "Placed",
+                items: cart.map((item) => ({ ...item })),
+                total: subtotal,
+                giftNote: note,
+                shippingSummary
+            });
+            localStorage.setItem(key, JSON.stringify(existingOrders));
+        }
+
         const encodedText = encodeURIComponent(message);
         const whatsappURL = `https://wa.me/${businessPhone}?text=${encodedText}`;
 
-        // Redirect to WhatsApp chat
+        // Clear bag after placing order
+        cart = [];
+        cartGiftNote.value = "";
+        saveCart();
+        closeCartDrawer();
+
         window.open(whatsappURL, "_blank");
     });
 

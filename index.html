@@ -87,12 +87,27 @@
     <!-- PRODUCT CATALOG -->
     <section class="section" id="products-section">
         <h2 class="section-title">Our Bestsellers</h2>
+        <div class="catalog-controls">
+            <div class="catalog-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="product-search-input" placeholder="Search gifts, hampers, sippers..." aria-label="Search products">
+            </div>
+            <div class="catalog-filters" id="catalog-filter-pills">
+                <button type="button" class="filter-pill active" data-category="all">All</button>
+                <button type="button" class="filter-pill" data-category="hampers">Hampers</button>
+                <button type="button" class="filter-pill" data-category="drinkware">Drinkware</button>
+                <button type="button" class="filter-pill" data-category="crochet">Crochet</button>
+                <button type="button" class="filter-pill" data-category="decor">Decor</button>
+                <button type="button" class="filter-pill" data-category="wishlist">♥ Saved</button>
+            </div>
+        </div>
         <div class="product-grid" id="product-list-container">
             <!-- Product 1 -->
-            <div class="product-card" data-id="p1">
+            <div class="product-card" data-id="p1" data-category="hampers">
                 <div class="product-img-wrapper">
                     <img src="assets/hero_showcase.png" alt="Aesthetic Dreamy Hamper">
                     <span class="product-tag">Bestseller</span>
+                    <button type="button" class="wishlist-btn" aria-label="Save Aesthetic Dreamy Hamper to Wishlist"><i class="fa-regular fa-heart"></i></button>
                 </div>
                 <div class="product-info">
                     <div>
@@ -102,17 +117,23 @@
                     </div>
                     <div class="product-meta">
                         <span class="product-price">₹1,499</span>
-                        <button class="add-to-cart-btn" aria-label="Add Aesthetic Dreamy Hamper to Cart">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
+                        <div class="product-actions-row">
+                            <button type="button" class="customize-item-btn" aria-label="Customize Aesthetic Dreamy Hamper">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Customize
+                            </button>
+                            <button class="add-to-cart-btn" aria-label="Add Aesthetic Dreamy Hamper to Cart">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
             <!-- Product 2 -->
-            <div class="product-card" data-id="p2">
+            <div class="product-card" data-id="p2" data-category="drinkware">
                 <div class="product-img-wrapper">
                     <img src="assets/custom_sipper.png" alt="Custom Glass Sipper Cup">
                     <span class="product-tag">Customizable</span>
+                    <button type="button" class="wishlist-btn" aria-label="Save Custom Glass Sipper to Wishlist"><i class="fa-regular fa-heart"></i></button>
                 </div>
                 <div class="product-info">
                     <div>
@@ -122,17 +143,23 @@
                     </div>
                     <div class="product-meta">
                         <span class="product-price">₹499</span>
-                        <button class="add-to-cart-btn" aria-label="Add Custom Glass Sipper to Cart">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
+                        <div class="product-actions-row">
+                            <button type="button" class="customize-item-btn" aria-label="Customize Custom Bamboo Glass Sipper">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Customize
+                            </button>
+                            <button class="add-to-cart-btn" aria-label="Add Custom Glass Sipper to Cart">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
             <!-- Product 3 -->
-            <div class="product-card" data-id="p3">
+            <div class="product-card" data-id="p3" data-category="crochet">
                 <div class="product-img-wrapper">
                     <img src="assets/crochet_bouquet.png" alt="Handmade Crochet Flower Bouquet">
                     <span class="product-tag">Handmade</span>
+                    <button type="button" class="wishlist-btn" aria-label="Save Cozy Crochet Flower Bouquet to Wishlist"><i class="fa-regular fa-heart"></i></button>
                 </div>
                 <div class="product-info">
                     <div>
@@ -142,17 +169,23 @@
                     </div>
                     <div class="product-meta">
                         <span class="product-price">₹799</span>
-                        <button class="add-to-cart-btn" aria-label="Add Cozy Crochet Flower Bouquet to Cart">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
+                        <div class="product-actions-row">
+                            <button type="button" class="customize-item-btn" aria-label="Customize Cozy Crochet Flower Bouquet">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Customize
+                            </button>
+                            <button class="add-to-cart-btn" aria-label="Add Cozy Crochet Flower Bouquet to Cart">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
             <!-- Product 4 -->
-            <div class="product-card" data-id="p4">
+            <div class="product-card" data-id="p4" data-category="decor">
                 <div class="product-img-wrapper">
                     <img src="assets/gift_jar.png" alt="Fairy Light wishing jar">
                     <span class="product-tag">Cute Gift</span>
+                    <button type="button" class="wishlist-btn" aria-label="Save Dreamy Fairy Light Wishing Jar to Wishlist"><i class="fa-regular fa-heart"></i></button>
                 </div>
                 <div class="product-info">
                     <div>
@@ -162,13 +195,19 @@
                     </div>
                     <div class="product-meta">
                         <span class="product-price">₹399</span>
-                        <button class="add-to-cart-btn" aria-label="Add Dreamy Fairy Light Wishing Jar to Cart">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
+                        <div class="product-actions-row">
+                            <button type="button" class="customize-item-btn" aria-label="Customize Dreamy Fairy Light Wishing Jar">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Customize
+                            </button>
+                            <button class="add-to-cart-btn" aria-label="Add Dreamy Fairy Light Wishing Jar to Cart">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+        <p id="no-products-msg" class="no-products-msg hidden">No items match your search or filter.</p>
     </section>
 
     <!-- CUSTOM BUILDER WORKSHOP -->
@@ -188,6 +227,9 @@
                     <h3 id="preview-hamper-title">Custom Blush Hamper</h3>
                     <p class="preview-summary" id="preview-hamper-summary">Small Box + Pink Filler paper</p>
                     <div class="preview-total" id="preview-hamper-total">₹150</div>
+                    <div class="workshop-custom-note">
+                        <input type="text" id="hamper-custom-tag" placeholder="Optional: Name / message on box tag">
+                    </div>
                     <button class="btn-primary" id="add-custom-hamper-btn">Add Hamper to Bag</button>
                 </div>
             </div>
@@ -465,6 +507,41 @@
                     <i class="fa-brands fa-whatsapp"></i> Order via WhatsApp
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- PRODUCT CUSTOMIZATION MODAL -->
+    <div class="custom-modal-overlay" id="custom-modal-overlay" aria-hidden="true">
+        <div class="custom-modal" role="dialog" aria-labelledby="custom-modal-title">
+            <div class="custom-modal-header">
+                <h3 id="custom-modal-title">Customize Your Item</h3>
+                <button type="button" class="close-cart-btn" id="close-custom-modal-btn" aria-label="Close customization modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="custom-modal-form" class="custom-modal-form">
+                <p id="custom-modal-product-name" class="custom-modal-product-name"></p>
+                <div class="form-group">
+                    <label for="custom-item-name">Name / Text to Personalize</label>
+                    <input type="text" id="custom-item-name" placeholder="e.g., Happy Birthday Riya!">
+                </div>
+                <div class="form-group">
+                    <label for="custom-item-theme">Ribbon / Color Theme</label>
+                    <select id="custom-item-theme">
+                        <option value="Blush Pink (Default)">Blush Pink (Default)</option>
+                        <option value="Lavender Dream">Lavender Dream</option>
+                        <option value="Cream & Gold">Cream &amp; Gold</option>
+                        <option value="Sage Green">Sage Green</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="custom-item-notes">Extra Instructions (Optional)</label>
+                    <textarea id="custom-item-notes" rows="2" placeholder="Any special wrapping or color request..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                    <i class="fa-solid fa-bag-shopping"></i> Add Customized Item to Bag
+                </button>
+            </form>
         </div>
     </div>
 
