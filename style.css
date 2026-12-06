@@ -271,6 +271,10 @@ header {
     color: var(--dark);
 }
 
+.mobile-only-nav {
+    display: none;
+}
+
 /* Hero Section */
 .hero {
     min-height: 90vh;
@@ -1241,7 +1245,31 @@ footer {
 }
 
 /* Responsiveness adjustments */
+@media screen and (max-width: 1024px) {
+    .nav-container {
+        padding: 1rem 1.5rem;
+    }
+
+    .nav-links {
+        gap: 1.5rem;
+    }
+
+    .hero-content h1 {
+        font-size: 3rem;
+    }
+
+    .hero-image-wrapper {
+        width: min(380px, 85vw);
+        height: min(380px, 85vw);
+    }
+}
+
 @media screen and (max-width: 968px) {
+    .hero {
+        padding-top: 7.5rem;
+        padding-bottom: 4rem;
+    }
+
     .hero-grid {
         grid-template-columns: 1fr;
         gap: 3rem;
@@ -1257,8 +1285,8 @@ footer {
     }
     
     .hero-image-wrapper {
-        width: 350px;
-        height: 350px;
+        width: min(350px, 82vw);
+        height: min(350px, 82vw);
     }
     
     .workshop-container {
@@ -1279,11 +1307,28 @@ footer {
 
 @media screen and (max-width: 768px) {
     .nav-links {
-        display: none; /* Can be toggled with mobile JS menu */
+        display: none;
+    }
+
+    .mobile-only-nav {
+        display: block;
     }
     
     .hamburger {
         display: block;
+    }
+
+    #user-register-btn {
+        display: none;
+    }
+
+    .profile-btn {
+        padding: 0.45rem 0.9rem;
+        font-size: 0.85rem;
+    }
+
+    .section-padding {
+        padding: 3.5rem 1.25rem;
     }
     
     .section-title {
@@ -1291,11 +1336,118 @@ footer {
     }
     
     .hero-content h1 {
-        font-size: 2.8rem;
+        font-size: 2.5rem;
+    }
+
+    .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .reviews-carousel-container {
+        padding: 0.5rem 2.5rem;
+    }
+
+    .review-slide {
+        padding: 1rem 0.5rem;
+    }
+
+    .review-card {
+        padding: 2rem 1.25rem;
+    }
+
+    .review-card::before {
+        font-size: 4rem;
+        left: 15px;
+    }
+
+    .carousel-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
     }
     
     .cart-drawer {
         width: 100%;
         right: -100%;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .nav-container {
+        padding: 0.85rem 1rem;
+    }
+
+    .logo {
+        font-size: 1.25rem;
+    }
+
+    .logo-icon {
+        font-size: 1.4rem;
+    }
+
+    .nav-actions {
+        gap: 0.65rem;
+    }
+
+    .hero {
+        padding-top: 6.5rem;
+        padding-bottom: 3rem;
+    }
+
+    .hero-content h1 {
+        font-size: 2.1rem;
+    }
+
+    .hero-content p {
+        font-size: 1rem;
+    }
+
+    .hero-btns {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .hero-btns .btn-primary,
+    .hero-btns .btn-outline {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .hero-image-wrapper {
+        width: min(280px, 80vw);
+        height: min(280px, 80vw);
+    }
+
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .addons-grid {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .workshop-card,
+    .workshop-preview {
+        padding: 1.5rem 1rem;
+    }
+
+    .reviews-carousel-container {
+        padding: 0.5rem 1.75rem;
+    }
+
+    .carousel-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 0.9rem;
+    }
+
+    .cart-drawer {
+        padding: 1.25rem;
+    }
+
+    .footer {
+        padding: 3.5rem 1.25rem 1.5rem;
     }
 }
